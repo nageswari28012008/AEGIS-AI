@@ -41,7 +41,6 @@ AEGIS.AI/
 ├── dashboard/
 ├── data/
 ├── models/
-├── tests/
 ├── aegis_main.py
 ├── detect_event.py
 ├── event_correlation.py
