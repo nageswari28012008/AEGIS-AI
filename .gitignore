@@ -1,0 +1,30 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and credentials
+config/users.json
+.env
+.env.*
+
+# Local logs and audit records
+data/incident_history.csv
+data/incident_audit.csv
+data/response_history.json
+
+# Editor settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+data/incident_audit_history.csv
+data/threat_watchlist.csv
+# Temporary backup folder
+generate_logs_backup/

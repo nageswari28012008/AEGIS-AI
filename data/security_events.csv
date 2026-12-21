@@ -1,0 +1,11 @@
+entity_id,event_type,timestamp
+USER_001,failed_login,2026-12-17 09:00:00
+USER_001,new_device,2026-12-17 09:05:00
+USER_001,unusual_access,2026-12-17 09:10:00
+USER_001,large_data_transfer,2026-12-17 09:15:00
+USER_002,failed_login,2026-12-17 09:00:00
+USER_002,new_device,2026-12-17 09:10:00
+USER_003,failed_login,2026-12-17 09:00:00
+USER_003,new_device,2026-12-17 09:20:00
+USER_003,unusual_access,2026-12-17 09:40:00
+USER_003,large_data_transfer,2026-12-17 10:00:00
