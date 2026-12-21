@@ -93,3 +93,10 @@ It has not been validated for production security operations.
 ---
 
 **Developed as a cybersecurity learning and portfolio project.**
+---
+
+## 📸 Project Screenshots
+
+### AEGIS AI – Security Operations Dashboard
+
+![AEGIS AI Dashboard](screenshots/Screenshot%202026-12-21%20103850.png)
