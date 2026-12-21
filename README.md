@@ -97,6 +97,20 @@ It has not been validated for production security operations.
 
 ## 📸 Project Screenshots
 
-### AEGIS AI – Security Operations Dashboard
+### 1. Security Operations Dashboard
+![Dashboard](screenshots/Screenshot%202026-12-21%20103850.png)
 
-![AEGIS AI Dashboard](screenshots/Screenshot%202026-12-21%20103850.png)
+### 2. Security Analytics
+![Security Analytics](screenshots/Screenshot%202026-12-21%20103905.png)
+
+### 3. Incident Investigation
+![Incident Investigation](screenshots/Screenshot%202026-12-21%20103918.png)
+
+### 4. Incident Timeline
+![Incident Timeline](screenshots/Screenshot%202026-12-21%20103928.png)
+
+### 5. Threat Intelligence
+![Threat Intelligence](screenshots/Screenshot%202026-12-21%20103939.png)
+
+### 6. Incident Response
+![Incident Response](screenshots/Screenshot%202026-12-21%20103950.png)
