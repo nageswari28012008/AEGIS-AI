@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import timedelta
 
 from incident_logger import IncidentLogger
+from risk_engine import RiskEngine
 
 
 class EventCorrelationEngine:
@@ -20,7 +21,10 @@ class EventCorrelationEngine:
             "large_data_transfer"
         }
 
-    # STEP 1: Load security events
+        self.logger = IncidentLogger()
+        self.risk_engine = RiskEngine()
+
+    # STEP 1: Load and validate security events
     def load_events(self, csv_path):
 
         try:
@@ -37,42 +41,55 @@ class EventCorrelationEngine:
                     "CSV is missing required columns"
                 )
 
-            df["timestamp"] = pd.to_datetime(
-                df["timestamp"],
-                errors="raise"
+            df = df.dropna(
+                subset=[
+                    "entity_id",
+                    "event_type",
+                    "timestamp"
+                ]
             )
 
-            if df[list(required_columns)].isnull().any().any():
-                raise ValueError(
-                    "CSV contains missing required values"
-                )
+            df["entity_id"] = (
+                df["entity_id"].astype(str).str.strip()
+            )
+
+            df["event_type"] = (
+                df["event_type"].astype(str).str.strip()
+            )
+
+            df["timestamp"] = pd.to_datetime(
+                df["timestamp"],
+                errors="coerce"
+            )
+
+            df = df.dropna(subset=["timestamp"])
+
+            events = df.to_dict("records")
 
             print("CSV loaded successfully.")
-            print("Total events:", len(df))
+            print("Total valid events:", len(events))
 
-            return df.to_dict("records")
+            return events
 
         except Exception as error:
+
             print("CSV loading error:", error)
             return []
 
-    # STEP 2: Correlate security events
+    # STEP 2: Correlate events
     def correlate_events(self, events):
 
         incidents = []
         grouped_events = {}
 
-        # Group events by entity
         for event in events:
 
             entity = event["entity_id"]
 
-            if entity not in grouped_events:
-                grouped_events[entity] = []
+            grouped_events.setdefault(
+                entity, []
+            ).append(event)
 
-            grouped_events[entity].append(event)
-
-        # Analyse each entity
         for entity, entity_events in grouped_events.items():
 
             entity_events.sort(
@@ -84,12 +101,16 @@ class EventCorrelationEngine:
             for first_event in entity_events:
 
                 start_time = first_event["timestamp"]
-                end_time = start_time + self.time_window
 
-                # Avoid overlapping duplicate windows
-                if reported_until is not None:
-                    if start_time <= reported_until:
-                        continue
+                end_time = (
+                    start_time + self.time_window
+                )
+
+                if (
+                    reported_until is not None
+                    and start_time <= reported_until
+                ):
+                    continue
 
                 related_events = []
 
@@ -111,7 +132,6 @@ class EventCorrelationEngine:
                     )
                 )
 
-                # Detect possible security incident
                 if len(matched_events) >= 3:
 
                     if len(matched_events) == 4:
@@ -127,53 +147,78 @@ class EventCorrelationEngine:
                         ),
                         "risk_level": risk_level,
                         "start_time": start_time,
-                        "end_time": end_time
+                        "end_time": end_time,
+                        "recommended_action": (
+                            "Immediate administrator review"
+                            if risk_level == "CRITICAL"
+                            else "Security investigation required"
+                        )
                     }
 
                     incidents.append(incident)
+
                     reported_until = end_time
 
         return incidents
 
+    # STEP 3: Save detected incidents
+    def process_events(self, csv_path):
 
-# STEP 3: Main program
+        events = self.load_events(csv_path)
+
+        if not events:
+            print("No valid events available.")
+            return []
+
+        incidents = self.correlate_events(events)
+
+        print("\n===== AEGIS AI EVENT CORRELATION =====")
+
+        if not incidents:
+
+            print("No correlated security incidents detected.")
+
+        else:
+
+            for incident in incidents:
+
+                print("\nSECURITY INCIDENT DETECTED")
+
+                print(
+                    "User:",
+                    incident["entity_id"]
+                )
+
+                print(
+                    "Related Events:",
+                    incident["event_count"]
+                )
+
+                print(
+                    "Risk Level:",
+                    incident["risk_level"]
+                )
+
+                print("\nMatched Events:")
+
+                for pattern in incident["matched_patterns"]:
+                    print("-", pattern)
+
+                # Save using existing duplicate protection
+                self.logger.save_incident(incident)
+
+        print("\n===== CORRELATION COMPLETED =====")
+
+        return incidents
+
+
+# STEP 4: Main program
 if __name__ == "__main__":
 
     engine = EventCorrelationEngine(
         time_window_minutes=30
     )
 
-    logger = IncidentLogger()
-
-    # Load security events
-    events = engine.load_events(
+    engine.process_events(
         "data/security_events.csv"
     )
-
-    # Analyse events
-    incidents = engine.correlate_events(events)
-
-    print("\n===== AEGIS AI EVENT CORRELATION =====")
-
-    if incidents:
-
-        for incident in incidents:
-
-            print("\nPOSSIBLE SECURITY INCIDENT DETECTED")
-
-            print("User:", incident["entity_id"])
-            print("Related Events:", incident["event_count"])
-            print("Risk Level:", incident["risk_level"])
-
-            print("\nMatched Events:")
-
-            for pattern in incident["matched_patterns"]:
-                print("-", pattern)
-
-            # Send incident to logger
-            logger.save_incident(incident)
-
-    else:
-        print("No correlated security incidents detected.")
-
-    print("\n===== CORRELATION COMPLETED =====")

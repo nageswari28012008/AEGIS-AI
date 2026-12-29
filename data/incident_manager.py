@@ -1,7 +1,7 @@
-
-import csv
+﻿import csv
 import os
 from datetime import datetime
+from data.incident_audit import IncidentAudit
 
 
 class IncidentManager:
@@ -98,9 +98,8 @@ class IncidentManager:
 
         print("\nIncident ID not found.")
 
-        return None
-
-    # STEP 4: Update incident status
+return None
+    # STEP 4: Update incident status and record audit
     def update_status(self, incident_id, new_status):
 
         allowed_statuses = {
@@ -112,30 +111,31 @@ class IncidentManager:
         new_status = new_status.strip().upper()
 
         if new_status not in allowed_statuses:
-
             print("Invalid status.")
-            print("Allowed statuses:", ", ".join(sorted(allowed_statuses)))
             return False
 
         incidents = self.load_incidents()
-
-        incident_found = False
+        previous_status = None
 
         for incident in incidents:
-
             if incident["incident_id"] == incident_id:
-
-                incident["status"] = new_status
-                incident_found = True
+                previous_status = incident["status"]
                 break
 
-        if not incident_found:
-
+        if previous_status is None:
             print("Incident ID not found.")
             return False
 
-        try:
+        if previous_status == new_status:
+            print("Incident already has this status.")
+            return False
 
+        for incident in incidents:
+            if incident["incident_id"] == incident_id:
+                incident["status"] = new_status
+                break
+
+        try:
             with open(
                 self.file_path,
                 "w",
@@ -151,14 +151,23 @@ class IncidentManager:
                 writer.writeheader()
                 writer.writerows(incidents)
 
+            # Record the status change in the audit trail
+            audit = IncidentAudit()
+
+            audit.record_status_change(
+                incident_id,
+                previous_status,
+                new_status
+            )
+
             print("\nIncident status updated successfully!")
             print("Incident ID:", incident_id)
+            print("Previous Status:", previous_status)
             print("New Status:", new_status)
 
             return True
 
         except Exception as error:
-
             print("Error updating incident:", error)
             return False
 

@@ -1,138 +1,216 @@
 
+import os
+import joblib
 import pandas as pd
-from datetime import timedelta
+
+from risk_engine import RiskEngine
+from event_correlation import EventCorrelationEngine
+from incident_logger import IncidentLogger
 
 
-class EventCorrelationEngine:
+class AEGISAI:
 
-    def __init__(self, time_window_minutes=30):
-        self.time_window = timedelta(
-            minutes=time_window_minutes
-        )
+    def __init__(self):
 
-        self.required_events = {
-            "failed_login",
-            "new_device",
-            "unusual_access",
-            "large_data_transfer"
-        }
+        self.risk_engine = RiskEngine()
+        self.correlation_engine = EventCorrelationEngine()
+        self.incident_logger = IncidentLogger()
 
-    def load_events(self, csv_path):
+        self.model_path = "models/aegis_anomaly_model.pkl"
+        self.logs_path = "data/security_logs.csv"
+        self.events_path = "data/security_events.csv"
+
+        self.model = None
+
+        self.load_model()
+
+    # STEP 1: Load machine learning model
+    def load_model(self):
 
         try:
-            df = pd.read_csv(csv_path)
 
-            required_columns = {
-                "entity_id",
-                "event_type",
-                "timestamp"
-            }
+            if os.path.exists(self.model_path):
 
-            if not required_columns.issubset(df.columns):
-                raise ValueError("CSV is missing required columns")
+                self.model = joblib.load(
+                    self.model_path
+                )
 
-            df["timestamp"] = pd.to_datetime(
-                df["timestamp"],
-                errors="raise"
-            )
+                print("AI anomaly model loaded successfully.")
 
-            return df.sort_values("timestamp")
+            else:
+
+                print("AI model file not found.")
 
         except Exception as error:
-            print("Error loading events:", error)
-            return None
 
-    def correlate_events(self, df):
+            print("Model loading error:", error)
 
-        if df is None or df.empty:
-            print("No events available.")
+    # STEP 2: Perform machine learning detection
+    def detect_anomalies(self):
+
+        print("\n===== AI THREAT DETECTION =====")
+
+        if self.model is None:
+
+            print("Machine learning model unavailable.")
             return []
 
-        incidents = []
+        try:
 
-        for entity_id, user_events in df.groupby("entity_id"):
+            df = pd.read_csv(self.logs_path)
 
-            user_events = user_events.sort_values("timestamp")
-            records = user_events.to_dict("records")
+            features = [
+                "failed_logins",
+                "connections",
+                "unique_destinations",
+                "outbound_mb",
+                "new_device",
+                "unusual_hour"
+            ]
 
-            reported_windows = set()
+            if not set(features).issubset(df.columns):
 
-            for start_index in range(len(records)):
+                print("Security log columns are missing.")
+                return []
 
-                start_time = records[start_index]["timestamp"]
-                end_time = start_time + self.time_window
+            predictions = self.model.predict(
+                df[features]
+            )
 
-                window_events = [
-                    event for event in records
-                    if start_time <= event["timestamp"] <= end_time
-                ]
+            anomalies = df[
+                predictions == -1
+            ].copy()
 
-                matched_types = {
-                    event["event_type"]
-                    for event in window_events
-                } & self.required_events
+            print("Total logs analysed:", len(df))
+            print("Anomalies detected:", len(anomalies))
 
-                if len(matched_types) >= 3:
+            return anomalies
 
-                    incident_key = (
-                        entity_id,
-                        tuple(sorted(matched_types))
-                    )
+        except Exception as error:
 
-                    if incident_key in reported_windows:
-                        continue
+            print("Detection error:", error)
+            return []
 
-                    reported_windows.add(incident_key)
+    # STEP 3: Calculate risk scores
+    def analyse_risk(self, anomalies):
 
-                    risk_level = (
-                        "CRITICAL"
-                        if len(matched_types) == 4
-                        else "HIGH"
-                    )
+        print("\n===== RISK ENGINE ANALYSIS =====")
 
-                    incidents.append({
-                        "entity_id": entity_id,
-                        "risk_level": risk_level,
-                        "matched_events": sorted(matched_types),
-                        "related_events": window_events,
-                        "start_time": start_time,
-                        "end_time": end_time
-                    })
+        if anomalies.empty:
+
+            print("No anomalies available for risk analysis.")
+            return []
+
+        results = []
+
+        for index, event in anomalies.iterrows():
+
+            result = self.risk_engine.calculate_risk(
+
+                failed_logins=int(event["failed_logins"]),
+
+                connections=int(event["connections"]),
+
+                unique_destinations=int(
+                    event["unique_destinations"]
+                ),
+
+                outbound_mb=float(event["outbound_mb"]),
+
+                new_device=int(event["new_device"]),
+
+                unusual_hour=int(event["unusual_hour"]),
+
+                is_anomaly=True
+            )
+
+            score, level, reasons, action = result
+
+            results.append({
+
+                "row_number": int(index) + 2,
+
+                "risk_score": score,
+
+                "risk_level": level,
+
+                "reasons": reasons,
+
+                "recommended_action": action
+
+            })
+
+            print("\nLog row:", int(index) + 2)
+            print("Risk Score:", score, "/ 100")
+            print("Risk Level:", level)
+
+            for reason in reasons:
+                print("-", reason)
+
+            print("Recommended Action:", action)
+
+        return results
+
+    # STEP 4: Run event correlation
+    def analyse_correlated_events(self):
+
+        print("\n===== EVENT CORRELATION =====")
+
+        if not os.path.exists(self.events_path):
+
+            print("Security events file not found.")
+            return []
+
+        incidents = self.correlation_engine.process_events(
+            self.events_path
+        )
 
         return incidents
 
+    # STEP 5: Run complete security analysis
+    def run(self):
 
+        print("\n====================================")
+        print("       AEGIS.AI SECURITY AGENT")
+        print("====================================")
+
+        anomalies = self.detect_anomalies()
+
+        risk_results = self.analyse_risk(
+            anomalies
+        )
+
+        correlated_incidents = (
+            self.analyse_correlated_events()
+        )
+
+        print("\n====================================")
+        print("       SECURITY ANALYSIS REPORT")
+        print("====================================")
+
+        print(
+            "ML anomalies detected:",
+            len(anomalies)
+        )
+
+        print(
+            "Risk assessments completed:",
+            len(risk_results)
+        )
+
+        print(
+            "Correlated incidents detected:",
+            len(correlated_incidents)
+        )
+
+        print("\nAEGIS.AI analysis completed.")
+
+        print("====================================")
+
+
+# MAIN EXECUTION
 if __name__ == "__main__":
 
-    engine = EventCorrelationEngine(
-        time_window_minutes=30
-    )
+    aegis = AEGISAI()
 
-    df = engine.load_events(
-        "data/security_events.csv"
-    )
-
-    incidents = engine.correlate_events(df)
-
-    print("\n===== AEGIS AI EVENT CORRELATION =====")
-
-    if not incidents:
-        print("No security incidents detected.")
-
-    for incident in incidents:
-
-        print("\nPOSSIBLE SECURITY INCIDENT DETECTED")
-        print("User:", incident["entity_id"])
-        print("Risk Level:", incident["risk_level"])
-        print("Matched Events:", incident["matched_events"])
-
-        print("Related Events:")
-
-        for event in incident["related_events"]:
-            print(
-                "-", event["event_type"],
-                "|", event["timestamp"]
-            )
-
-    print("\n===== CORRELATION COMPLETED =====")
-
+    aegis.run()
