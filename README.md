@@ -314,3 +314,47 @@ AEGIS.AI demonstrates how machine learning, risk assessment, event correlation, 
 The project provides practical exposure to cybersecurity automation, machine learning integration, security event analysis, and SOC dashboard development.
 
 **AEGIS.AI — Detect. Correlate. Prioritize. Investigate.**
+
+## Machine Learning Model Evaluation
+
+AEGIS.AI uses the Isolation Forest algorithm to identify anomalous security activities.
+
+### Dataset Information
+
+| Metric | Value |
+|---|---:|
+| Total records | 1,000 |
+| Training records | 800 |
+| Testing records | 200 |
+| Normal training records | 720 |
+| Suspicious testing records | 20 |
+
+### Model Performance
+
+| Metric | Normal | Suspicious |
+|---|---:|---:|
+| Precision | 1.00 | 0.45 |
+| Recall | 0.87 | 1.00 |
+| F1-Score | 0.93 | 0.62 |
+
+**Overall Accuracy: 88%**
+
+### Confusion Matrix
+
+| Actual / Predicted | Normal | Suspicious |
+|---|---:|---:|
+| Normal | 156 | 24 |
+| Suspicious | 0 | 20 |
+
+### Evaluation Observations
+
+- The model correctly identified all 20 suspicious test records.
+- 24 normal records were incorrectly classified as suspicious.
+- Suspicious activity recall reached 100%.
+- Suspicious activity precision was 45%.
+
+### Limitations
+
+The model was evaluated using a synthetic security dataset. These results demonstrate prototype performance and do not guarantee detection accuracy in real-world enterprise networks.
+
+Further evaluation using independent real-world datasets is required.
