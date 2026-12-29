@@ -1,116 +1,316 @@
-# AEGIS AI – Intelligent Enterprise Security Agent
 
-AEGIS AI is a Python-based cybersecurity prototype designed to demonstrate automated security event analysis, anomaly detection, risk assessment, incident correlation, and simulated incident response.
+# 🛡️ AEGIS.AI
+### Intelligent Enterprise Security Agent
 
-## Project Overview
+**Detect. Correlate. Prioritize. Investigate.**
 
-AEGIS AI analyzes synthetic security logs and identifies potentially suspicious activity using machine learning and rule-based risk scoring.
+AEGIS.AI is an AI-assisted cybersecurity monitoring and incident investigation prototype built using Python and Streamlit.
 
-The project includes a Streamlit dashboard for monitoring incidents and reviewing security events.
+It combines machine learning anomaly detection, rule-based risk assessment, event correlation, incident management, and a centralized Security Operations Center (SOC) dashboard.
 
-## Key Features
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Streamlit](https://img.shields.io/badge/Framework-Streamlit-red)
+![Machine Learning](https://img.shields.io/badge/ML-Isolation%20Forest-purple)
+![Status](https://img.shields.io/badge/Project-Prototype-success)
 
-- Synthetic security log generation
-- Machine learning-based anomaly detection using Isolation Forest
-- Rule-based risk scoring
-- Security event correlation
-- Incident creation and management
-- Incident status tracking and audit trail
-- Security analytics dashboard
-- Threat intelligence indicator management
-- Role-based access control (Admin and Analyst)
-- Simulated incident response
-- Security notifications and response history
+---
 
-## Technologies Used
+## 📌 Project Overview
 
-- Python 3.12
-- Pandas
-- Scikit-learn
-- Streamlit
-- Plotly
-- Joblib
-- CSV and JSON data storage
+AEGIS.AI is designed to demonstrate how security events can be analysed, prioritised, and investigated through a centralized dashboard.
 
-## Project Structure
+The prototype processes locally generated synthetic security logs and identifies unusual activity using machine learning and rule-based detection.
+
+It also provides incident tracking, investigation history, role-based access, and simulated incident response.
+
+**Project scope:** Educational cybersecurity prototype using local synthetic data. It is not connected to live enterprise networks.
+
+---
+
+## 🎯 Project Objectives
+
+- Identify suspicious security activities.
+- Detect unusual behaviour using machine learning.
+- Calculate risk scores based on security indicators.
+- Correlate related security events.
+- Generate and manage security incidents.
+- Maintain investigation and audit records.
+- Provide a centralized SOC dashboard.
+- Demonstrate controlled incident response workflows.
+
+---
+
+## 🚀 Key Features
+
+### 1. AI-Based Anomaly Detection
+- Isolation Forest machine learning model.
+- Detects unusual patterns in security log features.
+- Classifies analysed events as normal or suspicious.
+
+### 2. Seven-Factor Risk Assessment
+Uses seven security indicators:
+
+1. Failed login attempts.
+2. Network connections.
+3. Unique destinations.
+4. Outbound data transfer.
+5. New device activity.
+6. Unusual access time.
+7. Machine learning anomaly result.
+
+Risk levels:
+- LOW
+- MEDIUM
+- HIGH
+- CRITICAL
+
+### 3. Event Correlation
+- Analyses related security events.
+- Uses entity-based event grouping.
+- Checks related activity within a 30-minute window.
+- Identifies possible correlated security incidents.
+
+### 4. Incident Management
+- Incident generation and logging.
+- Incident search and investigation.
+- Incident status tracking.
+- Incident history and audit records.
+
+### 5. Security Dashboard
+- Security overview.
+- Threat severity monitoring.
+- AI security analysis.
+- Incident risk monitoring.
+- ML threat detection.
+- Event correlation monitoring.
+- Live SOC monitoring interface.
+
+### 6. Threat Intelligence and IOC Management
+- Threat intelligence interface.
+- Indicator of Compromise management.
+- Security indicator monitoring.
+
+### 7. Role-Based Access Control
+- Administrator access.
+- Analyst access.
+- Role-restricted dashboard functionality.
+- Protected user management.
+
+### 8. Simulated Incident Response
+- Incident response workflow.
+- Administrator approval for response actions.
+- Simulated response execution and recording.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A["Synthetic Security Logs"] --> B["AI Detection Engine"]
+    A --> C["Security Event Data"]
+
+    B --> D["Isolation Forest Model"]
+    D --> E["Anomaly Detection"]
+    E --> F["Risk Assessment Engine"]
+
+    C --> G["Event Correlation Engine"]
+    G --> H["Incident Logger"]
+
+    F --> I["Security Management"]
+    H --> I
+
+    I --> J["Incident Investigation"]
+    I --> K["Threat Intelligence"]
+    I --> L["IOC Management"]
+    I --> M["Incident Response Simulation"]
+    I --> N["Audit History"]
+
+    J --> O["Streamlit SOC Dashboard"]
+    K --> O
+    L --> O
+    M --> O
+    N --> O
+    F --> O
+    H --> O
+```
+
+*Note: Risk assessment and event correlation are separate analysis paths in the current implementation.*
+
+---
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Core programming language |
+| Streamlit | Interactive dashboard |
+| Pandas | Security data processing |
+| Scikit-learn | Machine learning |
+| Isolation Forest | Anomaly detection |
+| Joblib | Model storage and loading |
+| Plotly | Interactive visualizations |
+| CSV | Local security data storage |
+
+---
+
+## 📂 Project Structure
 
 ```text
 AEGIS.AI/
+│
 ├── backend/
+│   ├── api/
+│   ├── detection/
+│   ├── monitoring/
+│   ├── response/
+│   └── risk/
+│
 ├── config/
+│   └── access_control.py
+│
 ├── dashboard/
+│   ├── app.py
+│   └── incident_response.py
+│
 ├── data/
+│   ├── incident_audit.py
+│   ├── incident_manager.py
+│   └── security_logs.csv
+│
 ├── models/
+│   └── aegis_anomaly_model.pkl
+│
+├── assets/
+│
 ├── aegis_main.py
+├── generate_logs.py
 ├── detect_event.py
 ├── event_correlation.py
-├── generate_logs.py
 ├── incident_logger.py
 ├── risk_engine.py
 ├── train_model.py
-├── test_incident_logger.py
-├── security_events.csv
-├── README.md
-└── .gitignore
+├── live_log_generator.py
+├── live_log_monitor.py
+├── live_monitor.py
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
-
-## Running the Project
-
-1. Install Python 3.12.
-2. Install the required dependencies:
-
-```bash
-pip install pandas scikit-learn joblib streamlit plotly streamlit-autorefresh
-```
-
-3. Run the Streamlit dashboard from the project root:
-
-```bash
-py -3.12 -m streamlit run dashboard/app.py
-```
-
-## Security and Testing
-
-The prototype uses synthetic security data to demonstrate anomaly detection, risk scoring, incident correlation, access control, audit logging, and simulated response workflows.
-
-## Important Disclaimer
-
-AEGIS AI is an educational cybersecurity prototype.
-
-It uses synthetic data and local simulation. It is not connected to live enterprise networks and does not perform real-world account suspension, network isolation, or automated threat containment.
-
-It has not been validated for production security operations.
-
-## Future Enhancements
-
-- Improved machine learning evaluation using independent test datasets
-- Real-time security log ingestion in an authorized environment
-- Integration with SIEM platforms
-- Enhanced threat intelligence feeds
-- Advanced incident investigation and reporting
-- Stronger authentication and security controls
 
 ---
 
-**Developed as a cybersecurity learning and portfolio project.**
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Python 3.12
+- Git
+- Visual Studio Code (recommended)
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/nageswari28012008/AEGIS-AI.git
+```
+
+### Step 2: Navigate to the Project
+
+```bash
+cd AEGIS-AI
+```
+
+### Step 3: Install Dependencies
+
+```bash
+py -3.12 -m pip install -r requirements.txt
+```
+
+### Step 4: Launch the Dashboard
+
+```bash
+py -3.12 -m streamlit run .\dashboard\app.py
+```
+
+### Step 5: Open in Browser
+
+```text
+http://localhost:8501
+```
+
+Streamlit may select another available port if the default port is already occupied.
+
 ---
 
-## 📸 Project Screenshots
+## 🧪 Testing and Validation
 
-### 1. Security Operations Dashboard
-![Dashboard](screenshots/Screenshot%202026-12-21%20103850.png)
+The prototype has been tested for:
 
-### 2. Security Analytics
-![Security Analytics](screenshots/Screenshot%202026-12-21%20103905.png)
+- Synthetic security log processing.
+- Isolation Forest model integration.
+- Anomaly detection.
+- Risk score calculation.
+- Event correlation.
+- Incident creation and duplicate prevention.
+- Incident status updates.
+- Investigation audit history.
+- Administrator and analyst access.
+- Simulated incident response.
+- Dashboard module navigation.
 
-### 3. Incident Investigation
-![Incident Investigation](screenshots/Screenshot%202026-12-21%20103918.png)
+---
 
-### 4. Incident Timeline
-![Incident Timeline](screenshots/Screenshot%202026-12-21%20103928.png)
+## 🔐 Security and Scope Limitations
 
-### 5. Threat Intelligence
-![Threat Intelligence](screenshots/Screenshot%202026-12-21%20103939.png)
+AEGIS.AI is an educational prototype and not a production-ready enterprise security product.
 
-### 6. Incident Response
-![Incident Response](screenshots/Screenshot%202026-12-21%20103950.png)
+Current limitations:
+
+- Uses synthetic and local security data.
+- Does not monitor a real enterprise network.
+- Does not automatically block network traffic.
+- Risk scores are rule-based indicators, not probabilities.
+- Machine learning results require further independent evaluation.
+- Authentication and response controls are prototype implementations.
+
+---
+
+## 🔮 Future Enhancements
+
+- Real-time authorized log-source integration.
+- Improved anomaly detection evaluation.
+- Precision, recall, and false-positive analysis.
+- Advanced threat intelligence integration.
+- Stronger authentication and security controls.
+- Automated testing.
+- Improved incident response workflows.
+- Production-grade database integration.
+
+---
+
+## 👩‍💻 Project Information
+
+**Project Name:** AEGIS.AI
+
+**Full Name:** Intelligent Enterprise Security Agent
+
+**Domain:** Cybersecurity and Artificial Intelligence
+
+**Category:** Security Monitoring and Incident Investigation
+
+**Development Environment:** Python 3.12, VS Code
+
+**Dashboard:** Streamlit
+
+**Repository:** https://github.com/nageswari28012008/AEGIS-AI
+
+---
+
+## ⭐ Conclusion
+
+AEGIS.AI demonstrates how machine learning, risk assessment, event correlation, and incident management can be combined into a centralized cybersecurity monitoring prototype.
+
+The project provides practical exposure to cybersecurity automation, machine learning integration, security event analysis, and SOC dashboard development.
+
+**AEGIS.AI — Detect. Correlate. Prioritize. Investigate.**
