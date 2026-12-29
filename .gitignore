@@ -28,3 +28,4 @@ data/incident_audit_history.csv
 data/threat_watchlist.csv
 # Temporary backup folder
 generate_logs_backup/
+data/live_security_logs.csv
