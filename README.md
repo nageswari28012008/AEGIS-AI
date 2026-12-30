@@ -358,3 +358,20 @@ AEGIS.AI uses the Isolation Forest algorithm to identify anomalous security acti
 The model was evaluated using a synthetic security dataset. These results demonstrate prototype performance and do not guarantee detection accuracy in real-world enterprise networks.
 
 Further evaluation using independent real-world datasets is required.
+
+## Dashboard Screenshots
+
+### 1. Security Overview
+![Security Overview](portfolio_screenshots/01_security_overview.png)
+
+### 2. Incident Management
+![Incident Management](portfolio_screenshots/02_incident_management.png)
+
+### 3. AI Security Analysis
+![AI Security Analysis](portfolio_screenshots/03_ai_security_analysis.png)
+
+### 4. Live SOC Monitoring
+![Live SOC Monitoring](portfolio_screenshots/04_live_soc_monitoring.png)
+
+### 5. Advanced Security Analytics
+![Advanced Security Analytics](portfolio_screenshots/05_advanced_security_analytics.png)
